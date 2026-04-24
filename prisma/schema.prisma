@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url = env("DATABASE_URL")
+}
+
+model User {
+  id        Int                @id @default(autoincrement())
+  name      String
+  email     String             @unique
+  password  String
+  role      String             @default("employee")
+  createdAt DateTime           @default(now()) @map("created_at")
+  records   AttendanceRecord[]
+
+  @@map("users")
+}
+
+model AttendanceRecord {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  recordDate DateTime @map("record_date")
+  checkType  String   @map("check_type")
+  checkTime  DateTime @map("check_time")
+  status     String   @default("normal")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("attendance_records")
+}
